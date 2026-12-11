@@ -6,7 +6,7 @@
 
 services:
   floci:
-    image: floci/floci:latest
+    image: floci/floci:2.6.0  # pinned: the version this project was tested against
     restart: unless-stopped
     ports:
       - "4566:4566"
@@ -43,6 +43,7 @@ services:
       - "8000:8000"
     environment:
       APP_ENV: development
+      SEED_DEMO_USERS: "true"
       AWS_REGION: ${AWS_REGION:-us-east-1}
       S3_BUCKET_NAME: ${S3_BUCKET_NAME:-examvault-local-bucket}
       AWS_ENDPOINT_URL: http://floci:4566

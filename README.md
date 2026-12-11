@@ -64,6 +64,8 @@ Open **http://localhost:8000** in your browser.
 
 *(You can also run the idempotent seed script manually at any time: `docker compose exec api python -m app.seed`.)*
 
+> These public demo passwords work **only locally** (`APP_ENV=development`). On EC2 (`APP_ENV=production`) a demo account is created only if you set your own `DEMO_*_PASSWORD` in `.env`. See Step C.
+
 ### Run End-to-End Verification Locally
 
 ```bash
@@ -102,7 +104,9 @@ Record the outputs: `ec2_public_ip`, `s3_bucket_name`, `ebs_volume_id`, and `app
 
 ### Step C — Deploy on EC2 via Idempotent Bootstrap
 
-SSH into EC2 using your Learner Lab `vockey` key (`labsuser.pem`):
+Connect to the instance in either of two ways:
+- **Browser (as in the labs):** EC2 console → select `examvault-ec2` → **Connect** → **EC2 Instance Connect** → user `ubuntu` → **Connect**. Terraform allows AWS's Instance Connect range (`18.206.107.24/29`) on port 22 for this.
+- **SSH** with your Learner Lab `vockey` key (`labsuser.pem`), from the IP you set in `my_ip_cidr`:
 
 ```bash
 ssh -i labsuser.pem ubuntu@<EC2_PUBLIC_IP>
@@ -113,7 +117,10 @@ cp .env.example .env
 
 Edit `.env` on EC2:
 - Set `S3_BUCKET_NAME` to Terraform's `s3_bucket_name` output.
-- Generate a strong `SESSION_SECRET` and `POSTGRES_PASSWORD`.
+- Generate a strong `SESSION_SECRET` (at least 32 characters) and `POSTGRES_PASSWORD`:
+  `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`.
+  **The app refuses to start in production while either one is still a placeholder**, because the placeholder secret is public in this repo and would let anyone forge a reviewer login.
+- To get demo accounts on EC2, set your own `DEMO_STUDENT1_PASSWORD`, `DEMO_STUDENT2_PASSWORD` and `DEMO_REVIEWER1_PASSWORD`. Accounts left on the public default passwords are skipped.
 - Keep `PGDATA_PATH=/mnt/ebs/pgdata` and leave `AWS_ENDPOINT_URL`, `AWS_PUBLIC_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` **unset** so `boto3` authenticates via EC2's `LabInstanceProfile` (`LabRole`).
 
 Run the idempotent bootstrap script:
@@ -126,7 +133,7 @@ chmod +x scripts/ec2_bootstrap.sh
 Verify live deployment from your workstation:
 
 ```bash
-python3 scripts/smoke_test.py --base-url "http://<EC2_PUBLIC_IP>"
+python3 scripts/smoke_test.py --base-url "http://<EC2_PUBLIC_IP>"   --student-password '<DEMO_STUDENT1_PASSWORD>' --reviewer-password '<DEMO_REVIEWER1_PASSWORD>'
 ```
 
 ### Step D — Recovering After a 4-Hour Learner Lab Stop
@@ -142,4 +149,5 @@ Learner Lab stops EC2 instances every 4 hours and assigns a new dynamic Public I
 - **T1–T8 Live Verification Runbook:** `docs/verification_T1_T8.md`
 - **IAM & RBAC Matrix:** `docs/iam_matrix.md`
 - **Architecture Decision Records (ADRs):** `docs/decisions.md`
+- **Security notes:** the session cookie is `SameSite=Lax`, and form POSTs from other websites are rejected (Origin check). `/health` never returns internal error details. Set `SESSION_COOKIE_SECURE=true` only if you later add HTTPS.
 - **Safe Teardown Order (Versioned S3 -> Snapshots -> Terraform Destroy):** `docs/cleanup_checklist.md`

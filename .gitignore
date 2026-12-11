@@ -12,7 +12,6 @@ floci-data/
 
 # Terraform state & local variable files
 infra/terraform/.terraform/
-infra/terraform/.terraform.lock.hcl
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
 infra/terraform/terraform.tfvars

@@ -51,6 +51,12 @@ variable "my_ip_cidr" {
   type        = string
 }
 
+variable "ec2_instance_connect_cidrs" {
+  description = "AWS EC2 Instance Connect service ranges allowed to reach SSH (22), so the browser-based Connect button works. Default is the published us-east-1 range; set to [] to disable."
+  type        = list(string)
+  default     = ["18.206.107.24/29"]
+}
+
 variable "instance_type" {
   description = "EC2 instance type (Learner Lab cost-conscious default: t3.micro)."
   type        = string
