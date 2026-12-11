@@ -10,9 +10,8 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    # No env_file here on purpose: PostgreSQL only needs the POSTGRES_* values
+    # below, so app secrets (SESSION_SECRET, DEMO_*_PASSWORD) never enter this container.
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-examvault}
       POSTGRES_USER: ${POSTGRES_USER:-examvault}
@@ -27,6 +26,11 @@ services:
       start_period: 5s
     networks:
       - examvault_net
+    logging: &default-logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   api:
     image: examvault-api:latest
@@ -40,7 +44,9 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-production}
       SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-in-production}
-      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-true}
+      # Empty = app default: seeded in development, and in production only for
+      # demo accounts whose DEMO_*_PASSWORD was changed from the public default.
+      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-}
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-examvault}
@@ -57,6 +63,7 @@ services:
         condition: service_healthy
     networks:
       - examvault_net
+    logging: *default-logging
 
 networks:
   examvault_net:

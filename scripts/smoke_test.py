@@ -22,6 +22,7 @@ import argparse
 import html as html_lib
 import http.cookiejar
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -145,7 +146,11 @@ def assert_true(condition: bool, message: str) -> None:
     print(f"PASS: {message}")
 
 
-def run_smoke_test(base_url: str) -> None:
+def run_smoke_test(
+    base_url: str,
+    student_password: str = "StudentPass123!",
+    reviewer_password: str = "ReviewerPass123!",
+) -> None:
     repo_root = Path(__file__).resolve().parent.parent
     sample_dir = repo_root / "sample_pdfs"
     v1_path = sample_dir / "cse363_quiz1_solution_v1.pdf"
@@ -170,7 +175,7 @@ def run_smoke_test(base_url: str) -> None:
     student = HttpSession(base_url)
     status, hdrs, _body = student.post_form(
         "/login",
-        {"username": "student1", "password": "StudentPass123!", "next_url": "/"},
+        {"username": "student1", "password": student_password, "next_url": "/"},
     )
     assert_true(status == 303, f"Student login succeeded with 303 redirect (got {status})")
 
@@ -253,7 +258,7 @@ def run_smoke_test(base_url: str) -> None:
     reviewer = HttpSession(base_url)
     status, _hdrs, _body = reviewer.post_form(
         "/login",
-        {"username": "reviewer1", "password": "ReviewerPass123!", "next_url": "/review"},
+        {"username": "reviewer1", "password": reviewer_password, "next_url": "/review"},
     )
     assert_true(status == 303, f"Reviewer login succeeded with 303 (got {status})")
 
@@ -382,8 +387,18 @@ def main() -> None:
         default="http://localhost:8000",
         help="Base URL of ExamVault (default: http://localhost:8000)",
     )
+    parser.add_argument(
+        "--student-password",
+        default=os.getenv("DEMO_STUDENT1_PASSWORD") or "StudentPass123!",
+        help="Password for student1 (default: $DEMO_STUDENT1_PASSWORD or the local demo password)",
+    )
+    parser.add_argument(
+        "--reviewer-password",
+        default=os.getenv("DEMO_REVIEWER1_PASSWORD") or "ReviewerPass123!",
+        help="Password for reviewer1 (default: $DEMO_REVIEWER1_PASSWORD or the local demo password)",
+    )
     args = parser.parse_args()
-    run_smoke_test(args.base_url)
+    run_smoke_test(args.base_url, args.student_password, args.reviewer_password)
 
 
 if __name__ == "__main__":

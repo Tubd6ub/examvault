@@ -8,11 +8,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, Request
+from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.config import settings
+from app.config import settings, validate_production_settings
 from app.db import close_pool, init_db
 from app.seed import seed_demo_users
 from app.web.routes import router as web_router
@@ -24,6 +27,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+# Fail fast (before accepting traffic) if a public deployment still uses the
+# placeholder SESSION_SECRET / POSTGRES_PASSWORD published in this repository.
+validate_production_settings(settings)
+
+_UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
 def _initialize_database_with_retries(attempts: int = 10, delay_seconds: float = 1.5) -> None:
@@ -70,12 +79,44 @@ app = FastAPI(
     redoc_url=None,
 )
 
+@app.middleware("http")
+async def reject_cross_site_posts(request: Request, call_next) -> Response:
+    """Basic CSRF defence: reject state-changing requests from other sites.
+
+    Browsers attach an Origin header to cross-site form POSTs. If it is present
+    and does not match this server's own host, the request did not come from an
+    ExamVault page and is refused. (The session cookie is also SameSite=Lax.)
+    Non-browser clients that send no Origin header (curl, smoke_test.py) are
+    unaffected.
+    """
+    if request.method in _UNSAFE_METHODS:
+        origin = request.headers.get("origin")
+        if origin and origin != "null":
+            origin_host = urlsplit(origin).netloc.lower()
+            request_host = (request.headers.get("host") or "").lower()
+            if origin_host != request_host:
+                logger.warning(
+                    "Blocked cross-site %s %s (Origin=%s, Host=%s)",
+                    request.method,
+                    request.url.path,
+                    origin,
+                    request_host,
+                )
+                return PlainTextResponse(
+                    "Cross-site request blocked.", status_code=403
+                )
+        elif origin == "null":
+            return PlainTextResponse("Cross-site request blocked.", status_code=403)
+    return await call_next(request)
+
+
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.session_secret,
     session_cookie="examvault_session",
     same_site="lax",
-    https_only=False,
+    # Enable (SESSION_COOKIE_SECURE=true) only once the site is served over HTTPS.
+    https_only=settings.session_cookie_secure,
     max_age=60 * 60 * 12,
 )
 

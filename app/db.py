@@ -57,7 +57,10 @@ def get_pool() -> ConnectionPool:
             conninfo=settings.dsn,
             min_size=1,
             max_size=10,
-            kwargs={"row_factory": dict_row},
+            kwargs={"row_factory": dict_row, "connect_timeout": 5},
+            # Fail fast (instead of hanging for 30 s) when PostgreSQL is down,
+            # so /health and the Docker HEALTHCHECK report the outage promptly.
+            timeout=5,
             open=True,
         )
     return _pool

@@ -66,8 +66,9 @@ install_docker() {
   fi
 
   ${SUDO} systemctl enable --now docker
-  if [[ -n "${SUDO}" ]] && ! id -nG "${USER}" | grep -qw docker; then
-    ${SUDO} usermod -aG docker "${USER}" || true
+  local current_user="${USER:-$(id -un)}"
+  if [[ -n "${SUDO}" ]] && ! id -nG "${current_user}" | grep -qw docker; then
+    ${SUDO} usermod -aG docker "${current_user}" || true
   fi
 }
 
@@ -153,9 +154,11 @@ start_stack() {
   fi
 
   log "Starting ExamVault production stack with PGDATA_PATH=${PGDATA_DIR}..."
-  if ${SUDO} docker compose -f compose.yaml up -d --build; then
+  # Pass PGDATA_PATH explicitly: `sudo` drops exported variables, and without it
+  # PostgreSQL would silently write to ./pgdata on the root disk instead of EBS.
+  if ${SUDO} env PGDATA_PATH="${PGDATA_DIR}" docker compose -f compose.yaml up -d --build; then
     log "Stack is starting. Checking container status..."
-    ${SUDO} docker compose -f compose.yaml ps
+    ${SUDO} env PGDATA_PATH="${PGDATA_DIR}" docker compose -f compose.yaml ps
   else
     log "ERROR: docker compose up failed."
     exit 1

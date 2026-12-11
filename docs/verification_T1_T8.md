@@ -79,6 +79,8 @@ Use this checklist to execute and capture live AWS Academy Learner Lab (`us-east
 
 **Objective:** Prove direct anonymous S3 URLs fail (`403 AccessDenied`), while authenticated users download via short-lived presigned URLs and S3 retains previous versions on PDF revision.
 
+> **Run T3 on real AWS, not on local Floci.** Floci stores the Block Public Access settings but does not enforce them: locally, an anonymous `curl` of an object returns `200`. Only real Amazon S3 returns the `403` this test needs as evidence.
+
 **Steps:**
 1. Verify Block Public Access and Versioning via AWS CLI:
    ```bash

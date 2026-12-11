@@ -111,6 +111,19 @@ resource "aws_security_group" "ec2" {
     cidr_blocks = [var.my_ip_cidr]
   }
 
+  # Lets the console's "EC2 Instance Connect" browser terminal (used in the
+  # course labs) reach SSH. This is AWS's own service range, not the internet.
+  dynamic "ingress" {
+    for_each = length(var.ec2_instance_connect_cidrs) > 0 ? [1] : []
+    content {
+      description = "SSH from the AWS EC2 Instance Connect service (browser terminal)"
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      cidr_blocks = var.ec2_instance_connect_cidrs
+    }
+  }
+
   # Intentionally NO ingress rule for TCP 5432 (PostgreSQL stays internal-only).
 
   egress {
