@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in | ExamVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Sign in to ExamVault</h1>
+    <p class="page-subtitle">Authenticate with your student or reviewer account to upload, review, or download PDFs.</p>
+  </div>
+</div>
+
+<div class="panel form-narrow">
+  {% if error %}
+    <div class="alert alert-error" style="margin-bottom: 1rem;">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login" class="form-stack">
+    <input type="hidden" name="next_url" value="{{ next_url }}">
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" value="{{ username_value or '' }}" required autofocus autocomplete="username">
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Sign in</button>
+      <a href="/">Back to archive</a>
+    </div>
+  </form>
+
+  {% if show_demo_hint %}
+    <div class="demo-box">
+      <strong>Seeded demo accounts (synthetic test data)</strong>
+      <ul>
+        <li><code>student1</code> / <code>StudentPass123!</code> (student)</li>
+        <li><code>student2</code> / <code>StudentPass123!</code> (student)</li>
+        <li><code>reviewer1</code> / <code>ReviewerPass123!</code> (reviewer)</li>
+      </ul>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

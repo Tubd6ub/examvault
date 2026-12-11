@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}My submissions | ExamVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My submissions</h1>
+    <p class="page-subtitle">Track approval status, reviewer notes, and version history for your uploaded documents.</p>
+  </div>
+  <a href="/submit" class="btn btn-primary">Submit exam PDF</a>
+</div>
+
+{% if submissions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Course</th>
+          <th>Semester</th>
+          <th>Exam type</th>
+          <th>Document</th>
+          <th>Status</th>
+          <th>Reviewer note</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exam in submissions %}
+          <tr data-exam-id="{{ exam.id }}">
+            <td class="tabular">#{{ exam.id }}</td>
+            <td class="cell-primary">{{ exam.course_code }}</td>
+            <td>{{ exam.semester }}</td>
+            <td>{{ exam.exam_type }}</td>
+            <td class="cell-primary">{{ exam.display_name }}</td>
+            <td>
+              <span class="status-badge status-{{ exam.status|lower }}">{{ exam.status }}</span>
+            </td>
+            <td>{{ exam.reviewer_note or '-' }}</td>
+            <td class="tabular">{{ exam.updated_at|format_dt }}</td>
+            <td>
+              <div class="cell-actions">
+                <a href="/exams/{{ exam.id }}/download" class="btn btn-secondary btn-sm">Download</a>
+                <a href="/exams/{{ exam.id }}/versions">Versions</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>You have not uploaded any exams or solutions yet.</p>
+    <a href="/submit" class="btn btn-primary">Submit your first PDF</a>
+  </div>
+{% endif %}
+{% endblock %}

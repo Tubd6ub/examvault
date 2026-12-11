@@ -1,0 +1,63 @@
+# =============================================================================
+# ExamVault Production Docker Compose (AWS Academy Learner Lab EC2)
+# - `api` listens on unprivileged port 8000 internally, exposed on APP_PORT (80)
+# - `db` has NO host ports published (internal examvault_net only)
+# - PostgreSQL data is bind-mounted to ${PGDATA_PATH:-./pgdata} (/mnt/ebs/pgdata on EC2)
+# - AWS S3 authentication on EC2 uses LabInstanceProfile (LabRole) via IMDSv2
+# =============================================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-examvault}
+      POSTGRES_USER: ${POSTGRES_USER:-examvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-examvault_dev_change_me}
+    volumes:
+      - ${PGDATA_PATH:-./pgdata}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-examvault} -d $${POSTGRES_DB:-examvault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - examvault_net
+
+  api:
+    image: examvault-api:latest
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-in-production}
+      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-true}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-examvault}
+      POSTGRES_USER: ${POSTGRES_USER:-examvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-examvault_dev_change_me}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-examvault-local-bucket}
+      PRESIGNED_URL_EXPIRES_SECONDS: ${PRESIGNED_URL_EXPIRES_SECONDS:-120}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+    ports:
+      - "${APP_PORT:-80}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - examvault_net
+
+networks:
+  examvault_net:
+    driver: bridge

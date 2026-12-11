@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars for AWS Academy Learner Lab deployment (never commit terraform.tfvars).
+aws_region           = "us-east-1"
+use_local_floci      = false
+availability_zone    = "us-east-1a"
+
+# Replace with your current public IPv4 CIDR (check via: curl -s https://checkip.amazonaws.com)
+my_ip_cidr           = "203.0.113.10/32"
+
+instance_type        = "t3.micro"
+key_name             = "vockey"
+iam_instance_profile = "LabInstanceProfile"
+ebs_volume_size_gb   = 5
+s3_bucket_prefix     = "examvault-cse363-team"

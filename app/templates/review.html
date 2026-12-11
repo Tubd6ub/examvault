@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Review queue | ExamVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reviewer queue</h1>
+    <p class="page-subtitle">Inspect PDFs inline, reconcile metadata in PostgreSQL without breaking S3 version history, and publish or reject entries.</p>
+  </div>
+</div>
+
+<div class="segmented-tabs" role="navigation" aria-label="Filter queue by status">
+  <a href="/review" class="{% if not selected_status %}active{% endif %} tabular">All ({{ counts['All'] }})</a>
+  <a href="/review?status=Pending" class="{% if selected_status == 'Pending' %}active{% endif %} tabular">Pending ({{ counts['Pending'] }})</a>
+  <a href="/review?status=Verified" class="{% if selected_status == 'Verified' %}active{% endif %} tabular">Verified ({{ counts['Verified'] }})</a>
+  <a href="/review?status=Rejected" class="{% if selected_status == 'Rejected' %}active{% endif %} tabular">Rejected ({{ counts['Rejected'] }})</a>
+</div>
+
+<datalist id="review-exam-types">
+  {% for etype in suggested_types %}
+    <option value="{{ etype }}"></option>
+  {% endfor %}
+</datalist>
+
+{% if exams %}
+  <div class="review-list">
+    {% for exam in exams %}
+      <section class="review-item" data-exam-id="{{ exam.id }}">
+        <div class="review-item-header">
+          <div>
+            <h2>{{ exam.course_code }} {{ exam.semester }} {{ exam.exam_type }}</h2>
+            <div class="review-meta-line tabular">
+              <span>#{{ exam.id }}</span>
+              <span>Submitted by {{ exam.submitted_by_username }}</span>
+              <span>S3 key: <span class="mono">{{ exam.s3_key }}</span></span>
+              <span>Updated {{ exam.updated_at|format_dt }}</span>
+            </div>
+          </div>
+          <div class="cell-actions">
+            <span class="status-badge status-{{ exam.status|lower }}">{{ exam.status }}</span>
+            <a href="/exams/{{ exam.id }}/download?inline=1" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open PDF</a>
+            <a href="/exams/{{ exam.id }}/versions" class="btn btn-secondary btn-sm">Versions &amp; revise</a>
+          </div>
+        </div>
+
+        <form method="post" action="/review/{{ exam.id }}">
+          <div class="review-fields-grid">
+            <div class="field">
+              <label for="course-{{ exam.id }}">Course code</label>
+              <input id="course-{{ exam.id }}" name="course_code" type="text" value="{{ exam.course_code }}" maxlength="32" required>
+            </div>
+            <div class="field">
+              <label for="semester-{{ exam.id }}">Semester</label>
+              <input id="semester-{{ exam.id }}" name="semester" type="text" value="{{ exam.semester }}" maxlength="32" required>
+            </div>
+            <div class="field">
+              <label for="type-{{ exam.id }}">Exam type</label>
+              <input id="type-{{ exam.id }}" name="exam_type" type="text" list="review-exam-types" value="{{ exam.exam_type }}" maxlength="64" required>
+            </div>
+            <div class="field">
+              <label for="name-{{ exam.id }}">Display filename</label>
+              <input id="name-{{ exam.id }}" name="display_name" type="text" value="{{ exam.display_name }}" maxlength="255" required>
+            </div>
+            <div class="field">
+              <label for="status-{{ exam.id }}">Decision status</label>
+              <select id="status-{{ exam.id }}" name="status">
+                <option value="Pending" {% if exam.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Verified" {% if exam.status == 'Verified' %}selected{% endif %}>Verified</option>
+                <option value="Rejected" {% if exam.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="note-{{ exam.id }}">Reviewer note</label>
+            <textarea id="note-{{ exam.id }}" name="reviewer_note" placeholder="Explain verification, metadata corrections, or reason for rejection">{{ exam.reviewer_note or '' }}</textarea>
+          </div>
+
+          <div class="review-footer-bar">
+            <span class="field-hint">Metadata edits update PostgreSQL only; the immutable S3 key remains intact.</span>
+            <button type="submit" class="btn btn-primary">Save review</button>
+          </div>
+        </form>
+
+        <details class="preview-disclosure" data-preview-url="/exams/{{ exam.id }}/download?inline=1">
+          <summary>Preview PDF inline</summary>
+          <iframe class="pdf-frame" title="Inline PDF preview for {{ exam.display_name }}"></iframe>
+        </details>
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No submissions found in this queue view.</p>
+  </div>
+{% endif %}
+
+<script>
+  document.querySelectorAll("details.preview-disclosure").forEach(function (el) {
+    el.addEventListener("toggle", function () {
+      if (el.open) {
+        var frame = el.querySelector("iframe");
+        if (frame && !frame.getAttribute("src")) {
+          frame.setAttribute("src", el.getAttribute("data-preview-url"));
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

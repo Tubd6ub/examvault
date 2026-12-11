@@ -1,0 +1,14 @@
+# Copy to floci.tfvars to test Terraform plans/applies against local Floci (http://localhost:4566).
+aws_region           = "us-east-1"
+use_local_floci      = true
+floci_endpoint       = "http://localhost:4566"
+availability_zone    = "us-east-1a"
+
+my_ip_cidr           = "127.0.0.1/32"
+instance_type        = "t3.micro"
+# Explicit synthetic AMI ID avoids Canonical AMI marketplace lookups on local Floci.
+ami_id               = "ami-0c7217cdde317cfec"
+key_name             = "vockey"
+iam_instance_profile = "LabInstanceProfile"
+ebs_volume_size_gb   = 5
+s3_bucket_prefix     = "examvault-local-tf"

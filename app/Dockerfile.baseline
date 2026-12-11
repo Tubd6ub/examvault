@@ -1,0 +1,17 @@
+# =============================================================================
+# Baseline (Unoptimized) Dockerfile
+# Used solely for the CSE363 Docker optimization comparison (size & security).
+# Do NOT deploy this image in production; use app/Dockerfile instead.
+# =============================================================================
+FROM python:3.12
+
+WORKDIR /app
+
+COPY app/requirements.txt ./requirements.txt
+RUN pip install -r requirements.txt
+
+COPY app/ ./app/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,55 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 956 >>
+stream
+BT
+/F1 18 Tf
+54 740 Td
+(CSE363 Cloud Computing - Quiz 1/2 Solution \(Version 2 Verified\)) Tj
+/F1 11 Tf
+0 -28 Td
+16 TL
+(Semester: Fall 2026 | Revision: v2 \(Reviewer Corrected & Verified\)) Tj T*
+() Tj T*
+(Solution 1 \(Expanded\):) Tj T*
+(EBS gp3 mounted at /mnt/ebs/pgdata survives container recreation and 4-hour) Tj T*
+(AWS Academy Learner Lab EC2 stops, and supports point-in-time EBS Snapshots.) Tj T*
+(Private Amazon S3 with Block Public Access and Versioning preserves every) Tj T*
+(revision uploaded under the immutable exams/{id}/document.pdf object key.) Tj T*
+() Tj T*
+(Solution 2 \(Defense in Depth\):) Tj T*
+(PostgreSQL port 5432 is omitted from both compose.yaml host ports and the) Tj T*
+(EC2 Security Group inbound rules.) Tj T*
+() Tj T*
+(Solution 3 \(Presigned URLs\):) Tj T*
+(The backend verifies RBAC permissions and signs a 120-second SigV4 URL) Tj T*
+(with ResponseContentDisposition so downloads use the clean display name.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1323
+%%EOF

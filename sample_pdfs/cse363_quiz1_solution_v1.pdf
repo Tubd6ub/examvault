@@ -1,0 +1,51 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 633 >>
+stream
+BT
+/F1 18 Tf
+54 740 Td
+(CSE363 Cloud Computing - Quiz 1 Solution \(Version 1 Draft\)) Tj
+/F1 11 Tf
+0 -28 Td
+16 TL
+(Semester: Fall 2026 | Revision: v1 \(Initial Student Submission\)) Tj T*
+() Tj T*
+(Solution 1:) Tj T*
+(EBS provides low-latency POSIX block storage required by PostgreSQL WAL) Tj T*
+(and data files. S3 provides durable object storage with built-in versioning.) Tj T*
+() Tj T*
+(Solution 2:) Tj T*
+(Keep PostgreSQL bound exclusively to the internal Docker bridge network) Tj T*
+(so only the API container can connect over examvault_net.) Tj T*
+() Tj T*
+(Note: Draft solution v1 awaiting reviewer verification.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1000
+%%EOF

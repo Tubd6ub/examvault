@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Version history | {{ exam.display_name }} | ExamVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>S3 version history</h1>
+    <p class="page-subtitle">All object versions stored under the immutable S3 key for {{ exam.display_name }}.</p>
+  </div>
+  <div class="cell-actions">
+    <a href="/exams/{{ exam.id }}/download" class="btn btn-primary">Download latest</a>
+    {% if current_user.role == 'reviewer' %}
+      <a href="/review" class="btn btn-secondary">Back to review queue</a>
+    {% else %}
+      <a href="/" class="btn btn-secondary">Back to archive</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="meta-strip">
+  <div>
+    <div class="meta-label">Course &amp; semester</div>
+    <div class="meta-value">{{ exam.course_code }} ({{ exam.semester }})</div>
+  </div>
+  <div>
+    <div class="meta-label">Exam type</div>
+    <div class="meta-value">{{ exam.exam_type }}</div>
+  </div>
+  <div>
+    <div class="meta-label">Status</div>
+    <div><span class="status-badge status-{{ exam.status|lower }}">{{ exam.status }}</span></div>
+  </div>
+  <div>
+    <div class="meta-label">Immutable S3 key</div>
+    <div class="mono">{{ exam.s3_key }}</div>
+  </div>
+</div>
+
+{% if exam.reviewer_note %}
+  <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+    <strong>Reviewer note:</strong> {{ exam.reviewer_note }}
+  </div>
+{% endif %}
+
+<h2>Stored S3 versions ({{ versions|length }})</h2>
+
+{% if versions %}
+  <div class="table-wrap" style="margin-bottom: 1.75rem;">
+    <table>
+      <thead>
+        <tr>
+          <th>Version ID</th>
+          <th>Last modified</th>
+          <th>Size</th>
+          <th>State</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ver in versions %}
+          <tr>
+            <td class="mono">{{ ver.version_id }}</td>
+            <td class="tabular">{{ ver.last_modified|format_dt }}</td>
+            <td class="tabular">{{ ver.size_bytes|format_bytes }} ({{ ver.size_bytes }} B)</td>
+            <td>
+              {% if ver.is_latest %}
+                <span class="status-badge status-verified">Latest</span>
+              {% else %}
+                <span class="status-badge status-pending">Previous</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="cell-actions">
+                <a href="/exams/{{ exam.id }}/download?version_id={{ ver.version_id }}" class="btn btn-secondary btn-sm">Download</a>
+                <a href="/exams/{{ exam.id }}/download?version_id={{ ver.version_id }}&inline=1" target="_blank" rel="noopener">Preview</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state" style="margin-bottom: 1.75rem;">
+    <p>No S3 object versions were returned for this document.</p>
+  </div>
+{% endif %}
+
+{% if current_user.role == 'reviewer' %}
+  <section class="panel form-narrow">
+    <h2>Upload revised PDF</h2>
+    <p class="field-hint" style="margin-top: 0; margin-bottom: 1rem;">
+      Uploading a corrected file writes to the exact same key (<span class="mono">{{ exam.s3_key }}</span>), preserving earlier revisions through Amazon S3 Versioning.
+    </p>
+    <form method="post" action="/exams/{{ exam.id }}/revise" enctype="multipart/form-data" class="form-stack">
+      <div class="field">
+        <label for="revise-file">Revised PDF file</label>
+        <input id="revise-file" name="file" type="file" accept=".pdf,application/pdf" required>
+        <span class="field-hint">Maximum size {{ max_upload_mb }} MB.</span>
+      </div>
+
+      <div class="field">
+        <label for="revise-note">Updated reviewer note (optional)</label>
+        <textarea id="revise-note" name="reviewer_note" placeholder="Describe what changed in this revision">{{ exam.reviewer_note or '' }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Upload new version</button>
+      </div>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

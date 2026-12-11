@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Submit exam | ExamVault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Submit an exam or solution PDF</h1>
+    <p class="page-subtitle">Uploads enter the review queue with status Pending. Reviewers verify content and metadata before publishing to the archive.</p>
+  </div>
+  <a href="/my-submissions" class="btn btn-secondary">My submissions</a>
+</div>
+
+<div class="panel form-narrow">
+  {% if error %}
+    <div class="alert alert-error" style="margin-bottom: 1rem;">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/exams/submit" enctype="multipart/form-data" class="form-stack">
+    <div class="form-grid">
+      <div class="field">
+        <label for="course_code">Course code</label>
+        <input
+          id="course_code"
+          name="course_code"
+          type="text"
+          list="known-courses"
+          value="{{ form_data.get('course_code', '') }}"
+          placeholder="CSE363"
+          maxlength="32"
+          required
+        >
+        <datalist id="known-courses">
+          {% for code in known_courses %}
+            <option value="{{ code }}"></option>
+          {% endfor %}
+        </datalist>
+        <span class="field-hint">Enter an existing or new course code (normalized uppercase).</span>
+      </div>
+
+      <div class="field">
+        <label for="semester">Semester</label>
+        <input
+          id="semester"
+          name="semester"
+          type="text"
+          value="{{ form_data.get('semester', '') }}"
+          placeholder="Fall 2026"
+          maxlength="32"
+          required
+        >
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="exam_type">Exam type</label>
+        <input
+          id="exam_type"
+          name="exam_type"
+          type="text"
+          list="exam-types"
+          value="{{ form_data.get('exam_type', '') }}"
+          placeholder="Quiz 1"
+          maxlength="64"
+          required
+        >
+        <datalist id="exam-types">
+          {% for etype in suggested_types %}
+            <option value="{{ etype }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="display_name">Display filename</label>
+        <input
+          id="display_name"
+          name="display_name"
+          type="text"
+          value="{{ form_data.get('display_name', '') }}"
+          placeholder="CSE363_Fall2026_Quiz1.pdf"
+          maxlength="255"
+        >
+        <span class="field-hint">Optional; defaults to uploaded filename.</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="file">PDF document</label>
+      <input id="file" name="file" type="file" accept=".pdf,application/pdf" required>
+      <span class="field-hint">PDF files only (%PDF- header verified server-side). Maximum size {{ max_upload_mb }} MB.</span>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Upload for review</button>
+      <a href="/">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
